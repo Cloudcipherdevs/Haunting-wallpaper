@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Haunting Task Wallpaper · Daily Reminder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: system-ui, 'Segoe UI', 'SF Pro Text', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0c12;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 12px;
+        }
+
+        /* PHONE WALLPAPER CONTAINER — looks like a real wallpaper but interactive */
+        .wallpaper {
+            max-width: 420px;
+            width: 100%;
+            height: auto;
+            min-height: 700px;
+            background: radial-gradient(circle at 20% 30%, #1a1e2a, #03050a);
+            border-radius: 48px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+            backdrop-filter: blur(0px);
+            transition: all 0.2s ease;
+            scrollbar-width: thin;
+            scrollbar-color: #4a4e6b #202430;
+        }
+
+        .wallpaper::-webkit-scrollbar {
+            width: 4px;
+        }
+        .wallpaper::-webkit-scrollbar-track {
+            background: #202430;
+            border-radius: 10px;
+            margin: 10px;
+        }
+        .wallpaper::-webkit-scrollbar-thumb {
+            background: #4a4e6b;
+            border-radius: 10px;
+        }
+
+        /* haunting atmosphere */
+        .haunting-overlay {
+            padding: 24px 20px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* date + hunter's eye */
+        .header {
+            text-align: left;
+            border-left: 3px solid #ff3b5c;
+            padding-left: 14px;
+        }
+        .date {
+            font-size: 14px;
+            letter-spacing: 1px;
+            font-weight: 500;
+            color: #a0a5c0;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .greeting {
+            font-size: 28px;
+            font-weight: 700;
+            color: #edeff7;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .greeting span {
+            background: rgba(255, 59, 92, 0.2);
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #ff8a9f;
+            border: 0.5px solid rgba(255, 59, 92, 0.4);
+        }
+
+        .hint-message {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 12px 18px;
+            font-size: 13px;
+            color: #b9beec;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .hint-message .icon {
+            font-size: 20px;
+        }
+
+        /* task input area — fast and ghostly */
+        .task-creator {
+            background: rgba(18, 22, 35, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 36px;
+            padding: 6px 6px 6px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.2s;
+        }
+        .task-creator:focus-within {
+            border-color: #ff3b5c;
+            box-shadow: 0 0 0 2px rgba(255, 59, 92, 0.3);
+        }
+        .task-creator input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 16px 0;
+            font-size: 16px;
+            color: #ffffff;
+            font-weight: 500;
+            outline: none;
+        }
+        .task-creator input::placeholder {
+            color: #6e7390;
+            font-weight: 400;
+        }
+        .task-creator button {
+            background: #ff3b5c;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 500;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(255, 59, 92, 0.3);
+        }
+        .task-creator button:active {
+            transform: scale(0.94);
+            background: #e02e4e;
+        }
+
+        /* The HUNTING GROUNDS — tasks list */
+        .tasks-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 6px;
+        }
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 13px;
+            font-weight: 600;
+            color: #8d93b8;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            padding: 0 6px;
+        }
+        .task-counter {
+            background: #1e2338;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 12px;
+            color: #bdc3f0;
+        }
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            list-style: none;
+        }
+        .task-item {
+            background: rgba(12, 15, 26, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 8px 12px 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.2s ease;
+            animation: fadeSlide 0.2s ease;
+        }
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateX(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        .task-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid #4c5170;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.15s;
+            flex-shrink: 0;
+            color: #ff3b5c;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .task-check.completed {
+            background: #ff3b5c;
+            border-color: #ff3b5c;
+            color: white;
+        }
+        .task-text {
+            flex: 1;
+            font-size: 17px;
+            font-weight: 500;
+            color: #f0f2fe;
+            word-break: break-word;
+            padding: 8px 0;
+            transition: 0.2s;
+        }
+        .task-text.completed-text {
+            text-decoration: line-through;
+            color: #7c81a6;
+        }
+        .task-delete {
+            background: transparent;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: #5d638b;
+            padding: 8px 6px;
+            border-radius: 30px;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.6;
+        }
+        .task-delete:active {
+            opacity: 1;
+            color: #ff8a9f;
+            transform: scale(1.05);
+        }
+
+        /* empty haunting state */
+        .empty-state {
+            text-align: center;
+            padding: 44px 24px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 48px;
+            margin-top: 8px;
+        }
+        .empty-state .ghost-icon {
+            font-size: 52px;
+            opacity: 0.5;
+            margin-bottom: 12px;
+        }
+        .empty-state p {
+            color: #7f85ae;
+            font-size: 15px;
+        }
+
+        /* reset / clear zone */
+        .action-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+        .clear-all {
+            background: rgba(255, 59, 92, 0.12);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #ff8faa;
+            backdrop-filter: blur(4px);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .clear-all:active {
+            background: rgba(255, 59, 92, 0.3);
+        }
+
+        /* footer: whispering reminder */
+        .footer-note {
+            text-align: center;
+            font-size: 11px;
+            color: #3f4468;
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 0.5px solid rgba(255,255,255,0.05);
+        }
+
+        /* for better touch targets */
+        button, .task-check, .task-delete {
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<body>
+<div class="wallpaper">
+    <div class="haunting-overlay">
+        <!-- dynamic date & haunting greeting -->
+        <div class="header">
+            <div class="date" id="currentDate"></div>
+            <div class="greeting">
+                👁️ haunting tasks
+                <span>hunt me</span>
+            </div>
+        </div>
+
+        <!-- subtle reminder: they watch you -->
+        <div class="hint-message">
+            <div class="icon">⏳</div>
+            <div>unfinished tasks will stare at you every unlock · add what hunts you today</div>
+        </div>
+
+        <!-- task adder -->
+        <div class="task-creator">
+            <input type="text" id="taskInput" placeholder="write a task... e.g., finish report, call mom" autocomplete="off">
+            <button id="addTaskBtn">+</button>
+        </div>
+
+        <!-- tasks area with title + counter -->
+        <div class="tasks-section">
+            <div class="section-title">
+                <span>🗲 THE HUNTING GROUNDS</span>
+                <span class="task-counter" id="taskCounter">0 active</span>
+            </div>
+            <ul class="task-list" id="taskList">
+                <!-- dynamic tasks will appear here -->
+            </ul>
+            <!-- empty state message will be injected via JS if needed -->
+        </div>
+
+        <div class="action-row">
+            <button class="clear-all" id="clearCompletedBtn">⚔️ banish completed tasks</button>
+        </div>
+        <div class="footer-note">
+            every task you leave undone will hunt you 👁️ tap ✔️ to conquer — delete to vanish
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- HAUNTING TASK MANAGER ----------
+    // tasks stored in localStorage so they persist and stare at you every single time
+    let tasks = [];
+
+    // DOM elements
+    const taskListEl = document.getElementById('taskList');
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addTaskBtn');
+    const taskCounterSpan = document.getElementById('taskCounter');
+    const clearCompletedBtn = document.getElementById('clearCompletedBtn');
+
+    // helper: update local storage + render
+    function saveTasksToLocal() {
+        localStorage.setItem('hauntingTasks', JSON.stringify(tasks));
+    }
+
+    function loadTasksFromLocal() {
+        const stored = localStorage.getItem('hauntingTasks');
+        if (stored) {
+            try {
+                tasks = JSON.parse(stored);
+                // ensure each task has valid structure (legacy safety)
+                if (!Array.isArray(tasks)) tasks = [];
+            } catch(e) { tasks = []; }
+        } else {
+            // default demo tasks to immediately create haunting atmosphere
+            tasks = [
+                { id: '1', text: '📌 reply to urgent email', completed: false },
+                { id: '2', text: '💪 workout 20 min', completed: false },
+                { id: '3', text: '📖 read 10 pages', completed: false }
+            ];
+            saveTasksToLocal();
+        }
+        renderTasks();
+    }
+
+    // generate simple unique id
+    function generateId() {
+        return Date.now() + '-' + Math.random().toString(36).substr(2, 6);
+    }
+
+    // add new task
+    function addTask(taskText) {
+        const trimmed = taskText.trim();
+        if (trimmed === "") {
+            // subtle warning but we still want to "haunt" empty not allowed
+            taskInput.placeholder = "cannot escape without a task...";
+            setTimeout(() => {
+                taskInput.placeholder = "write a task... e.g., finish report, call mom";
+            }, 1200);
+            return false;
+        }
+        const newTask = {
+            id: generateId(),
+            text: trimmed,
+            completed: false,
+        };
+        tasks.unshift(newTask); // newest at the top, stare first
+        saveTasksToLocal();
+        renderTasks();
+        taskInput.value = "";
+        taskInput.focus();
+        return true;
+    }
+
+    // toggle completed status
+    function toggleTaskCompletion(taskId) {
+        const task = tasks.find(t => t.id === taskId);
+        if (task) {
+            task.completed = !task.completed;
+            saveTasksToLocal();
+            renderTasks();
+        }
+    }
+
+    // delete single task (exorcise)
+    function deleteTask(taskId) {
+        tasks = tasks.filter(t => t.id !== taskId);
+        saveTasksToLocal();
+        renderTasks();
+    }
+
+    // clear completed tasks only
+    function clearCompletedTasks() {
+        const hadCompleted = tasks.some(t => t.completed === true);
+        if (!hadCompleted) {
+            // subtle ghost feedback
+            const counter = taskCounterSpan;
+            if(counter) counter.style.transform = 'scale(1.05)';
+            setTimeout(() => { if(counter) counter.style.transform = ''; }, 200);
+            return;
+        }
+        tasks = tasks.filter(t => !t.completed);
+        saveTasksToLocal();
+        renderTasks();
+    }
+
+    // update counter display: shows pending tasks count (uncompleted)
+    function updateCounter() {
+        const pendingCount = tasks.filter(t => !t.completed).length;
+        const totalCount = tasks.length;
+        if (taskCounterSpan) {
+            taskCounterSpan.innerText = `${pendingCount} active${pendingCount !== 1 ? '' : ''}`;
+            // extra haunting effect: if pending > 0, add a subtle pulse class occasionally? just style
+            if(pendingCount > 0){
+                taskCounterSpan.style.color = "#ffbfcf";
+            } else {
+                taskCounterSpan.style.color = "#8d93b8";
+            }
+        }
+    }
+
+    // render the full task list with animation & empty state
+    function renderTasks() {
+        if (!taskListEl) return;
+        
+        // clear current list
+        taskListEl.innerHTML = '';
+        
+        if (tasks.length === 0) {
+            // special haunting empty state
+            const emptyDiv = document.createElement('div');
+            emptyDiv.className = 'empty-state';
+            emptyDiv.innerHTML = `
+                <div class="ghost-icon">👻</div>
+                <p>no tasks are hunting you right now...</p>
+                <p style="font-size:13px; margin-top:6px;">add one above, they will wait for you.</p>
+            `;
+            taskListEl.appendChild(emptyDiv);
+            updateCounter();
+            return;
+        }
+        
+        // show each task
+        for (let task of tasks) {
+            const li = document.createElement('li');
+            li.className = 'task-item';
+            
+            // checkmark circle
+            const checkDiv = document.createElement('div');
+            checkDiv.className = `task-check ${task.completed ? 'completed' : ''}`;
+            checkDiv.innerText = task.completed ? '✓' : '';
+            checkDiv.setAttribute('role', 'button');
+            checkDiv.setAttribute('aria-label', task.completed ? 'mark incomplete' : 'complete task');
+            checkDiv.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleTaskCompletion(task.id);
+            });
+            
+            // task text
+            const taskTextSpan = document.createElement('span');
+            taskTextSpan.className = `task-text ${task.completed ? 'completed-text' : ''}`;
+            taskTextSpan.innerText = task.text;
+            
+            // delete button (haunting removal)
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'task-delete';
+            deleteBtn.innerText = '✕';
+            deleteBtn.setAttribute('aria-label', 'delete task');
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteTask(task.id);
+            });
+            
+            li.appendChild(checkDiv);
+            li.appendChild(taskTextSpan);
+            li.appendChild(deleteBtn);
+            taskListEl.appendChild(li);
+        }
+        
+        updateCounter();
+    }
+    
+    // ------ live date update (every unlock feels fresh) ------
+    function updateDateAndGreeting() {
+        const dateElem = document.getElementById('currentDate');
+        if (!dateElem) return;
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const formatted = now.toLocaleDateString(undefined, options);
+        dateElem.innerText = formatted.toUpperCase() + ' · 👁️';
+        
+        // optional: dynamic hour-based whisper (extra haunting)
+        const hour = now.getHours();
+        let greetingMsg = '';
+        if (hour < 12) greetingMsg = 'morning dread';
+        else if (hour < 18) greetingMsg = 'afternoon pressure';
+        else greetingMsg = 'night stalkers';
+        const greetingSpan = document.querySelector('.greeting span');
+        if(greetingSpan) greetingSpan.innerText = greetingMsg;
+    }
+    
+    // ---- additional effect: whenever wallpaper is reopened (focus) we re-render just to be safe ----
+    // also on visibilitychange, re-render ensures updated counter if modified elsewhere? but no else.
+    function handleVisibilityChange() {
+        if (!document.hidden) {
+            // page becomes visible again: maybe tasks were updated from another tab? but localStorage sync
+            loadTasksFromLocal();   // reload to ensure latest haunting tasks
+            updateDateAndGreeting();
+        }
+    }
+    
+    // add event listeners
+    function initEventListeners() {
+        addBtn.addEventListener('click', () => {
+            addTask(taskInput.value);
+        });
+        
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addTask(taskInput.value);
+            }
+        });
+        
+        clearCompletedBtn.addEventListener('click', () => {
+            clearCompletedTasks();
+        });
+        
+        // optional: force reload when focusing the window (like phone unlock)
+        window.addEventListener('focus', () => {
+            // re-fetch tasks in case user modified elsewhere? but same origin, good.
+            loadTasksFromLocal();
+            updateDateAndGreeting();
+        });
+        
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+    
+    // ---- additional subtle 'hunt me' interactive haptic feedback vibe ----
+    // mimic heartbeat pulse on task counter if pending tasks > 0 (simple animation)
+    function addHauntingPulse() {
+        setInterval(() => {
+            const pending = tasks.filter(t => !t.completed).length;
+            if(pending > 0 && taskCounterSpan) {
+                taskCounterSpan.style.transition = 'transform 0.2s';
+                taskCounterSpan.style.transform = 'scale(1.02)';
+                setTimeout(() => {
+                    if(taskCounterSpan) taskCounterSpan.style.transform = '';
+                }, 300);
+            }
+        }, 10000); // every 10 seconds haunting reminder
+    }
+    
+    // first load
+    loadTasksFromLocal();
+    updateDateAndGreeting();
+    initEventListeners();
+    addHauntingPulse();
+    
+    // periodic date update (every minute for accurate time)
+    setInterval(() => {
+        updateDateAndGreeting();
+    }, 60000);
+    
+    // final: when you click on task text? no needed but fine
+    // ensures that any time phone is unlocked, the tasks hunt the user
+    console.log('👁️ wallpaper ready — your undone tasks are watching');
+</script>
+</body>
+</html>
